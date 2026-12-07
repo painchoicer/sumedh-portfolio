@@ -250,6 +250,67 @@ const TOUR_STEPS = [
   { id: 'journey', text: '6/6 · 3+ years of grassroots impact from Lokmitra Trust to APD State In-Charge and Eklavya ITDP.' }
 ];
 
+// ==================== WEB AUDIO STUDIO SOUND ENGINE ====================
+const SoundFX = (() => {
+  let ctx = null;
+  let enabled = (() => { try { return localStorage.getItem('sumedh_sfx') !== 'off'; } catch { return true; } })();
+
+  function ensureCtx() {
+    if (!enabled) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function tone(freqStart, freqEnd, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+    const c = ensureCtx();
+    if (!c || c.state !== 'running') return;
+    const t0 = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, t0);
+    if (freqEnd !== freqStart) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + dur);
+    }
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gainVal, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.01);
+  }
+
+  return {
+    isEnabled: () => enabled,
+    toggle: () => {
+      enabled = !enabled;
+      try { localStorage.setItem('sumedh_sfx', enabled ? 'on' : 'off'); } catch {}
+      if (enabled) ensureCtx();
+      return enabled;
+    },
+    unlock: () => ensureCtx(),
+    tap: () => tone(620, 340, 0.045, 'triangle', 0.06),
+    pop: () => {
+      tone(440, 660, 0.09, 'sine', 0.07, 0);
+      tone(660, 990, 0.12, 'sine', 0.06, 0.045);
+    },
+    sparkle: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => tone(f, f * 1.01, 0.16, 'sine', 0.055, idx * 0.04));
+    },
+    tick: () => tone(360, 260, 0.025, 'sine', 0.025)
+  };
+})();
+
+window.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true });
+window.addEventListener('keydown', () => SoundFX.unlock(), { once: true });
+
 // ==================== INIT ====================
 document.addEventListener('DOMContentLoaded', () => {
   initPreloader();
@@ -394,6 +455,7 @@ function initLeafletMap() {
   applyMapThemeLayer();
 
   document.getElementById('map-style-toggle')?.addEventListener('click', (e) => {
+    SoundFX.tap();
     isStreet = !isStreet;
     applyMapThemeLayer();
     e.target.textContent = isStreet ? 'Minimal Atlas' : 'Street View';
@@ -406,6 +468,7 @@ function initLeafletMap() {
 
   document.querySelectorAll('.zoom-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      SoundFX.tap();
       document.querySelectorAll('.zoom-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const z = btn.dataset.zoom;
@@ -449,6 +512,7 @@ function renderMapNodes(sector, activeId) {
       const marker = L.marker([n.lat, n.lng], { icon }).addTo(markerLayer);
       marker.bindTooltip(n.name.split(' (')[0], { direction: 'top', offset: [0, -8] });
       marker.on('click', () => {
+        SoundFX.tap();
         renderMapNodes(currentSector, n.id);
       });
     });
@@ -460,6 +524,7 @@ function renderMapNodes(sector, activeId) {
   `).join('');
   pills.querySelectorAll('.city-pill').forEach(btn => {
     btn.addEventListener('click', () => {
+      SoundFX.tap();
       const node = MAP_NODES.find(x => x.id === btn.dataset.nid);
       renderMapNodes(currentSector, btn.dataset.nid);
       if (map && node) map.panTo([node.lat, node.lng], { animate: true });
@@ -500,6 +565,7 @@ function renderSkills(cat) {
 function openSkillDrawer(id) {
   const s = SKILLS_DATA.find(x => x.id === id);
   if (!s) return;
+  SoundFX.pop();
   document.getElementById('sd-title').textContent = s.name;
   document.getElementById('sd-cat').textContent = s.catLabel;
   document.getElementById('sd-desc').textContent = s.desc;
@@ -586,6 +652,7 @@ function renderExperience() {
 
 // ==================== MODALS, TOUR, CHAT & HUD ====================
 function openModal(eyebrow, title, html) {
+  SoundFX.pop();
   document.getElementById('modal-eyebrow').textContent = eyebrow;
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-body').innerHTML = html;
@@ -696,7 +763,7 @@ function initHUDAndInteractions() {
     if (pR) pR.style.transform = `translate(${dx}px, ${dy}px)`;
   });
 
-  // Scroll rails + section guide caption + buddy quips
+  // Scroll rails + section guide caption + buddy quips + milestone dopamine popups
   const sections = ['hero', 'atlas', 'toolkit', 'fieldwork', 'credentials', 'journey', 'contact'];
   const captions = {
     hero: "Sumedh's guide · Intro",
@@ -715,6 +782,88 @@ function initHUDAndInteractions() {
     [0.88, 'Open to Education, Livelihoods & CSR leadership roles.']
   ];
 
+  const milestones = {
+    atlas: { badge: 'IMPACT MAP', title: '11 Active GPS Field Nodes', desc: 'Nagpur, Melghat, Pune, Nashik, Yavatmal, Gonda & Hyderabad.', href: '#atlas', cta: 'Explore Nodes →' },
+    fieldwork: { badge: 'GRASSROOTS IMPACT', title: '300+ Youth & 90+ PwD Placements', desc: 'From Lokmitra Pardhi Pod outreach to APD Gunjan MIS.', href: '#fieldwork', cta: 'See Field Photos →' },
+    credentials: { badge: 'VERIFIED IP & CERTS', title: 'Copyright L-132157/2023 & ISDM', desc: '142-hr ISDM, 31-hr Aspire Leaders & MANUU GoI Workshop.', href: '#credentials', cta: 'View Certificates →' },
+    contact: { badge: 'COLLABORATE', title: 'Available for Impact Leadership', desc: 'Download the Copyright PDF or send an inquiry directly.', href: '#contact', cta: 'Send Brief →' }
+  };
+  const seenMilestones = new Set();
+  let mpTimer = null;
+  const mpEl = document.getElementById('milestone-popup');
+  const mpFill = document.getElementById('mp-timer-fill');
+
+  function showMilestone(key) {
+    if (!mpEl || seenMilestones.has(key) || !milestones[key]) return;
+    seenMilestones.add(key);
+    const m = milestones[key];
+    document.getElementById('mp-badge').textContent = m.badge;
+    document.getElementById('mp-title').textContent = m.title;
+    document.getElementById('mp-desc').textContent = m.desc;
+    const cta = document.getElementById('mp-cta');
+    cta.textContent = m.cta;
+    cta.setAttribute('href', m.href);
+
+    mpEl.classList.add('is-open');
+    mpEl.setAttribute('aria-hidden', 'false');
+    if (key === 'credentials' || key === 'contact') SoundFX.sparkle();
+    else SoundFX.pop();
+
+    if (mpFill) {
+      mpFill.style.transition = 'none';
+      mpFill.style.transform = 'scaleX(1)';
+      requestAnimationFrame(() => {
+        mpFill.style.transition = 'transform 5.2s linear';
+        mpFill.style.transform = 'scaleX(0)';
+      });
+    }
+    clearTimeout(mpTimer);
+    mpTimer = setTimeout(() => {
+      mpEl.classList.remove('is-open');
+      mpEl.setAttribute('aria-hidden', 'true');
+    }, 5200);
+  }
+
+  document.getElementById('mp-close')?.addEventListener('click', () => {
+    SoundFX.tap();
+    clearTimeout(mpTimer);
+    mpEl?.classList.remove('is-open');
+    mpEl?.setAttribute('aria-hidden', 'true');
+  });
+
+  // Scroll Reveal Observer with staggered spring popups
+  function setupScrollReveals() {
+    const groups = [
+      '.map-card, .map-dossier',
+      '.skill-card',
+      '.lokmitra-card, .manuu-card',
+      '.video-card',
+      '.cred-card',
+      '.exp-card',
+      '.white-panel',
+      '.c-item, .contact-form'
+    ];
+    groups.forEach(sel => {
+      document.querySelectorAll(sel).forEach((el, idx) => {
+        el.setAttribute('data-reveal', '');
+        el.style.setProperty('--reveal-delay', `${(idx % 6) * 55}ms`);
+      });
+    });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(ent => {
+        if (ent.isIntersecting) {
+          ent.target.classList.add('is-revealed');
+          io.unobserve(ent.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+    document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+  }
+  setupScrollReveals();
+
+  let lastSec = 'hero';
   window.addEventListener('scroll', () => {
     const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / docH) * 100)));
@@ -726,6 +875,11 @@ function initHUDAndInteractions() {
     for (const id of sections) {
       const el = document.getElementById(id);
       if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) cur = id;
+    }
+    if (cur !== lastSec) {
+      lastSec = cur;
+      SoundFX.tick();
+      if (milestones[cur]) showMilestone(cur);
     }
     document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.nav === cur));
     document.querySelectorAll('.rail-num').forEach(a => a.classList.toggle('active', a.dataset.sec === cur));
@@ -764,9 +918,10 @@ function initHUDAndInteractions() {
   }
 
   const savedTheme = (() => { try { return localStorage.getItem('sumedh_theme'); } catch { return null; } })();
-  applyTheme(savedTheme || 'light');
+  applyTheme(savedTheme || 'dark');
 
   const toggleTheme = () => {
+    SoundFX.sparkle();
     const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     applyTheme(cur === 'dark' ? 'light' : 'dark');
   };
@@ -774,9 +929,30 @@ function initHUDAndInteractions() {
   document.getElementById('mob-theme-icon')?.addEventListener('click', toggleTheme);
   document.getElementById('mob-theme-btn')?.addEventListener('click', () => { toggleTheme(); closeMob(); });
 
-  // Filters
+  // SFX Toggle UI
+  function syncSfxButtons() {
+    const on = SoundFX.isEnabled();
+    const sBtn = document.getElementById('sfx-toggle-btn');
+    const mBtn = document.getElementById('mob-sfx-icon');
+    if (sBtn) {
+      sBtn.innerHTML = on ? '&#128266; SFX' : '&#128263; Muted';
+      sBtn.classList.toggle('is-muted', !on);
+    }
+    if (mBtn) mBtn.innerHTML = on ? '&#128266;' : '&#128263;';
+  }
+  syncSfxButtons();
+  const handleSfxToggle = () => {
+    const on = SoundFX.toggle();
+    syncSfxButtons();
+    if (on) SoundFX.pop();
+  };
+  document.getElementById('sfx-toggle-btn')?.addEventListener('click', handleSfxToggle);
+  document.getElementById('mob-sfx-icon')?.addEventListener('click', handleSfxToggle);
+
+  // Filters (with tap SFX & re-reveal)
   document.querySelectorAll('.sector-tab').forEach(tab => {
     tab.addEventListener('click', () => {
+      SoundFX.tap();
       document.querySelectorAll('.sector-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       renderMapNodes(tab.dataset.sector, selectedNodeId);
@@ -784,6 +960,7 @@ function initHUDAndInteractions() {
   });
   document.querySelectorAll('.skill-tab').forEach(tab => {
     tab.addEventListener('click', () => {
+      SoundFX.tap();
       document.querySelectorAll('.skill-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       renderSkills(tab.dataset.scat);
@@ -791,6 +968,7 @@ function initHUDAndInteractions() {
   });
   document.querySelectorAll('.v-filter').forEach(tab => {
     tab.addEventListener('click', () => {
+      SoundFX.tap();
       document.querySelectorAll('.v-filter').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       renderVideos(tab.dataset.vcat);
@@ -834,6 +1012,7 @@ function initHUDAndInteractions() {
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
+        SoundFX.sparkle();
         toast.textContent = `Copied: ${btn.dataset.copy}`;
         toast.classList.add('is-visible');
         setTimeout(() => toast.classList.remove('is-visible'), 2000);

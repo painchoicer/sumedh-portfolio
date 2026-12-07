@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -93,12 +93,14 @@
         <a href="#fieldwork" class="nav-link" data-nav="fieldwork">Fieldwork</a>
         <a href="#credentials" class="nav-link" data-nav="credentials">Credentials</a>
         <a href="#journey" class="nav-link" data-nav="journey">Path</a>
-        <button id="theme-toggle-btn" class="cv-pill-btn theme-btn" type="button" aria-label="Toggle dark mode">&#9790; Dark</button>
+        <button id="sfx-toggle-btn" class="cv-pill-btn sfx-btn" type="button" aria-label="Toggle UI sound effects">&#128266; SFX</button>
+        <button id="theme-toggle-btn" class="cv-pill-btn theme-btn" type="button" aria-label="Toggle dark mode">&#9728; Light</button>
         <button id="open-cv-btn" class="cv-pill-btn" type="button">CV &#8599;</button>
       </nav>
 
       <div class="mob-header-btns">
-        <button id="mob-theme-icon" class="mobile-menu-btn" type="button" aria-label="Toggle dark mode">&#9790;</button>
+        <button id="mob-sfx-icon" class="mobile-menu-btn" type="button" aria-label="Toggle sound">&#128266;</button>
+        <button id="mob-theme-icon" class="mobile-menu-btn" type="button" aria-label="Toggle dark mode">&#9728;</button>
         <button id="mobile-menu-btn" class="mobile-menu-btn" type="button">Menu</button>
       </div>
     </div>
@@ -539,6 +541,21 @@
   </div>
 
   <div id="copy-toast" class="copy-toast" role="status" aria-live="polite">Copied!</div>
+
+  <!-- Dopamine Scroll Milestone Popup -->
+  <div id="milestone-popup" class="milestone-popup" aria-live="polite" aria-hidden="true">
+    <div class="mp-glow"></div>
+    <div class="mp-head">
+      <span id="mp-badge" class="badge-pill badge-pill--cobalt">MILESTONE UNLOCKED</span>
+      <button id="mp-close" class="mp-x" type="button" aria-label="Close popup">&times;</button>
+    </div>
+    <h4 id="mp-title" class="mp-title">35 Colleges &amp; 300+ Students</h4>
+    <p id="mp-desc" class="mp-desc">Outreach across Nagpur &amp; ITDP tribal regions.</p>
+    <div class="mp-actions">
+      <a id="mp-cta" href="#credentials" class="mp-link">Inspect Proof &rarr;</a>
+    </div>
+    <div class="mp-timer-bar"><div id="mp-timer-fill" class="mp-timer-fill"></div></div>
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>
