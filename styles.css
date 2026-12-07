@@ -115,6 +115,7 @@ img { display: block; max-width: 100%; }
 .brand-dot, .pulse-dot {
   width: 9px;
   height: 9px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--emerald);
   box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.18);
@@ -517,6 +518,11 @@ img { display: block; max-width: 100%; }
   stroke: rgba(14, 41, 35, 0.26);
   stroke-width: 2;
   stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.map-arcs {
+  pointer-events: none;
 }
 
 .map-node-group {

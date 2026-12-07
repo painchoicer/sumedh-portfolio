@@ -479,12 +479,21 @@ function renderMap(sector, activeId) {
   nodesGroup.innerHTML = MAP_NODES.map(n => {
     const isMatch = sector === 'all' || n.sector === sector;
     const isSelected = n.id === selectedNodeId;
-    const labelOffset = n.id === 'dharni' ? -14 : (n.id === 'amravati' ? 16 : (n.id === 'nashik' ? -12 : 15));
+    const labelCfg = {
+      nagpur:   { dx: 12,  dy: -6, anchor: 'start', short: 'Nagpur' },
+      dharni:   { dx: -12, dy: -8, anchor: 'end',   short: 'Melghat' },
+      amravati: { dx: -12, dy: 14, anchor: 'end',   short: 'Amravati' },
+      yavatmal: { dx: 12,  dy: 14, anchor: 'start', short: 'Yavatmal' },
+      nashik:   { dx: -12, dy: -4, anchor: 'end',   short: 'Nashik' },
+      pune:     { dx: -12, dy: 12, anchor: 'end',   short: 'Pune' }
+    }[n.id] || { dx: 12, dy: 4, anchor: 'start', short: n.name.split(' (')[0].split(',')[0] };
+
     return `
       <g class="map-node-group ${isMatch ? '' : 'is-dimmed'}" data-node-id="${n.id}" tabindex="0" role="button" aria-label="${n.name}">
-        ${isSelected ? `<circle cx="${n.x}" cy="${n.y}" r="18" fill="${n.color}" opacity="0.22"></circle>` : ''}
+        <circle cx="${n.x}" cy="${n.y}" r="20" fill="rgba(0,0,0,0.001)"></circle>
+        ${isSelected ? `<circle cx="${n.x}" cy="${n.y}" r="18" fill="${n.color}" opacity="0.22" pointer-events="none"></circle>` : ''}
         <circle cx="${n.x}" cy="${n.y}" r="${isSelected ? 9 : 6.5}" fill="${n.color}" stroke="#FFFFFF" stroke-width="2.5"></circle>
-        <text x="${n.x + 11}" y="${n.y + (labelOffset === -14 ? -6 : (labelOffset === -12 ? -4 : 4))}" class="map-node-label">${n.name.split(' (')[0]}</text>
+        <text x="${n.x + labelCfg.dx}" y="${n.y + labelCfg.dy}" text-anchor="${labelCfg.anchor}" class="map-node-label">${labelCfg.short}</text>
       </g>
     `;
   }).join('');
