@@ -268,8 +268,11 @@
         <div class="map-workspace">
           <div class="map-card">
             <div class="map-card-top">
-              <span class="mono-tag">REAL VECTOR TILE MAP &middot; LEAFLET + CARTO</span>
-              <span id="map-node-count" class="mono-tag">11 ACTIVE NODES</span>
+              <span class="mono-tag">REAL INTERACTIVE MAP &middot; LEAFLET</span>
+              <div style="display:flex; gap:0.4rem; align-items:center;">
+                <button id="map-style-toggle" class="zoom-btn" type="button">Street View</button>
+                <span id="map-node-count" class="mono-tag">11 ACTIVE NODES</span>
+              </div>
             </div>
             <div id="leaflet-map" class="leaflet-map-box"></div>
             <div class="map-legend-row">

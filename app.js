@@ -352,11 +352,36 @@ function initLeafletMap() {
 
   map = L.map('leaflet-map', { zoomControl: true, scrollWheelZoom: false }).setView([21.5, 79.0], 5);
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
-    maxZoom: 18
-  }).addTo(map);
+  const minimalBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+    maxZoom: 16
+  });
+  const minimalLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 16
+  });
+  const streetTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  });
+
+  minimalBase.addTo(map);
+  minimalLabels.addTo(map);
+
+  let isStreet = false;
+  document.getElementById('map-style-toggle')?.addEventListener('click', (e) => {
+    isStreet = !isStreet;
+    if (isStreet) {
+      map.removeLayer(minimalBase);
+      map.removeLayer(minimalLabels);
+      streetTiles.addTo(map);
+      e.target.textContent = 'Minimal Atlas';
+    } else {
+      map.removeLayer(streetTiles);
+      minimalBase.addTo(map);
+      minimalLabels.addTo(map);
+      e.target.textContent = 'Street View';
+    }
+  });
 
   arcLayer = L.layerGroup().addTo(map);
   markerLayer = L.layerGroup().addTo(map);
