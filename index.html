@@ -4,290 +4,378 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sumedh Khillare — Development Sector &amp; Programme Impact Atlas</title>
-  <meta name="description" content="Portfolio of Sumedh Khillare — Senior Coordinator (ITDP) at Eklavya India Foundation, ISDM PGP-DM Alum, MSW Scholar, and former State In-Charge (PwD Livelihoods) at APD." />
+  <meta name="description" content="Interactive Development Sector Portfolio of Sumedh Khillare — Senior Coordinator (ITDP) at Eklavya India Foundation, ISDM PGP-DM Alum, MSW Scholar, former State In-Charge (PwD Livelihoods) at APD." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Subtle Topographic Grid Backdrop -->
-  <div class="atlas-bg" aria-hidden="true">
-    <svg class="topo-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-      <path d="M-80,220 C240,120 460,340 780,240 C1060,150 1240,320 1520,210" fill="none" stroke="currentColor" stroke-width="1"/>
-      <path d="M-60,360 C260,260 480,470 810,360 C1100,260 1260,440 1540,320" fill="none" stroke="currentColor" stroke-width="1"/>
-      <path d="M-80,520 C220,420 510,610 830,490 C1140,380 1280,560 1520,450" fill="none" stroke="currentColor" stroke-width="1"/>
-      <path d="M-40,680 C280,590 520,760 860,640 C1160,540 1300,690 1540,600" fill="none" stroke="currentColor" stroke-width="1"/>
-    </svg>
+  <!-- Preloader -->
+  <div id="preloader" class="preloader" aria-hidden="true">
+    <div class="preloader-box">
+      <div class="pre-top">
+        <span class="mono-tag">FIELD ATLAS // SUMEDH KHILLARE</span>
+        <span class="mono-tag live-badge"><i class="dot-green"></i> 11 GPS NODES</span>
+      </div>
+      <div class="pre-name">IMPACT ATLAS</div>
+      <div class="pre-bar-bg"><div id="pre-bar" class="pre-bar"></div></div>
+      <div class="pre-bot">
+        <span class="mono-tag">EDUCATION &bull; PwD LIVELIHOODS &bull; COMMUNITY</span>
+        <span id="pre-pct" class="mono-tag" style="color:var(--blue); font-weight:700;">0%</span>
+      </div>
+    </div>
   </div>
 
-  <!-- Sticky Minimalist Civic Header -->
+  <!-- Blueprint Grid Backdrop -->
+  <div class="canvas-grid-bg" aria-hidden="true"></div>
+
+  <!-- Left Persistent Timeline Spine (Desktop) -->
+  <aside class="hud-rail hud-rail--left" aria-label="Section progress">
+    <div class="rail-line"><div id="rail-dot" class="rail-dot"></div></div>
+    <nav class="rail-nums">
+      <a href="#hero" class="rail-num active" data-sec="hero">00</a>
+      <a href="#atlas" class="rail-num" data-sec="atlas">01</a>
+      <a href="#toolkit" class="rail-num" data-sec="toolkit">02</a>
+      <a href="#fieldwork" class="rail-num" data-sec="fieldwork">03</a>
+      <a href="#credentials" class="rail-num" data-sec="credentials">04</a>
+      <a href="#journey" class="rail-num" data-sec="journey">05</a>
+      <a href="#contact" class="rail-num" data-sec="contact">06</a>
+    </nav>
+  </aside>
+
+  <!-- Right Persistent Scroll & Coordinate Ruler (Desktop) -->
+  <aside class="hud-rail hud-rail--right" aria-label="Scroll progress">
+    <span id="scroll-pct-top" class="mono-tag">0%</span>
+    <div class="ruler-ticks" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="ruler-bot">
+      <span id="scroll-pct-rem" class="mono-tag">-100%</span>
+      <button id="scroll-top-btn" class="top-circle-btn" type="button" title="Back to top">&#8679;</button>
+    </div>
+  </aside>
+
+  <!-- Sticky Navbar + Floating Interactive Guide Pill (Inspired by M. Pranav) -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="#hero" class="brand-link">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>Sumedh Khillare</span>
+      <a href="#hero" class="brand-id">
+        <span class="brand-name">Sumedh Khillare</span>
+        <span class="brand-badge mono-tag">ITDP</span>
       </a>
 
+      <!-- Floating Dark Guide Pill with Animated Eyes -->
+      <div id="guide-pill" class="guide-pill">
+        <div class="guide-pill-top">
+          <div class="guide-eyes" aria-hidden="true">
+            <span class="eye"><i id="pupil-l"></i></span>
+            <span class="eye"><i id="pupil-r"></i></span>
+          </div>
+          <div class="guide-status-text">
+            <strong>Atlas</strong>
+            <span id="guide-caption">Sumedh&rsquo;s guide &middot; Intro</span>
+          </div>
+          <button id="guide-collapse-btn" class="guide-min-btn" type="button" title="Minimize guide" aria-label="Toggle guide">&minus;</button>
+        </div>
+        <div id="guide-pill-actions" class="guide-pill-actions">
+          <button id="tour-toggle-btn" class="gp-btn gp-btn--light" type="button">&#9654; <span id="tour-btn-lbl">Take the tour</span></button>
+          <button id="ask-guide-btn" class="gp-btn gp-btn--blue" type="button">Ask Atlas</button>
+          <a href="#contact" class="gp-btn gp-btn--dark">Email</a>
+        </div>
+      </div>
+
       <nav class="main-nav" aria-label="Primary navigation">
-        <a href="#hero" class="nav-link active" data-nav="hero">Overview</a>
-        <a href="#atlas" class="nav-link" data-nav="atlas">Impact Map</a>
-        <a href="#fieldwork" class="nav-link" data-nav="fieldwork">Fieldwork &amp; Videos</a>
+        <a href="#atlas" class="nav-link" data-nav="atlas">Map</a>
+        <a href="#toolkit" class="nav-link" data-nav="toolkit">Skills</a>
+        <a href="#fieldwork" class="nav-link" data-nav="fieldwork">Fieldwork</a>
         <a href="#credentials" class="nav-link" data-nav="credentials">Credentials</a>
-        <a href="#journey" class="nav-link" data-nav="journey">Experience</a>
-        <a href="#contact" class="nav-link" data-nav="contact">Contact</a>
+        <a href="#journey" class="nav-link" data-nav="journey">Path</a>
+        <button id="open-cv-btn" class="cv-pill-btn" type="button">CV &#8599;</button>
       </nav>
 
-      <div class="header-actions">
-        <button id="open-resume-btn" class="btn-forest-outline" type="button">Summary CV &#8599;</button>
-        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Open menu">Menu</button>
-      </div>
+      <button id="mobile-menu-btn" class="mobile-menu-btn" type="button">Menu</button>
     </div>
   </header>
 
-  <!-- Mobile Navigation Drawer -->
+  <!-- Guided Tour Active Bar -->
+  <div id="tour-bar" class="tour-bar" aria-hidden="true">
+    <span class="mono-tag" id="tour-step-tag">TOUR 1/6</span>
+    <span id="tour-step-text" class="tour-step-text">Welcome to Sumedh Khillare's Interactive Development Atlas.</span>
+    <div class="tour-controls">
+      <button id="tour-prev" type="button" class="gp-btn gp-btn--dark">&larr;</button>
+      <button id="tour-next" type="button" class="gp-btn gp-btn--blue">Next &rarr;</button>
+      <button id="tour-stop" type="button" class="gp-btn gp-btn--light">Stop</button>
+    </div>
+  </div>
+
+  <!-- Mobile Nav Drawer -->
   <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
     <div class="mobile-drawer-panel">
       <div class="drawer-head">
-        <span class="mono-tag">NAVIGATION // ATLAS</span>
-        <button id="mobile-close-btn" class="close-btn" type="button" aria-label="Close">&times;</button>
+        <span class="mono-tag">ATLAS MENU</span>
+        <button id="mobile-close-btn" class="icon-x-btn" type="button">&times;</button>
       </div>
-      <div class="mobile-links">
+      <div class="mob-links">
         <a href="#hero" class="mob-link">00 / Overview</a>
-        <a href="#atlas" class="mob-link">01 / Development Impact Map</a>
-        <a href="#fieldwork" class="mob-link">02 / Lokmitra Photos &amp; Videos</a>
-        <a href="#credentials" class="mob-link">03 / Certificates &amp; Copyright</a>
-        <a href="#journey" class="mob-link">04 / Experience &amp; Education</a>
-        <a href="#contact" class="mob-link">05 / Contact</a>
+        <a href="#atlas" class="mob-link">01 / Live India Map</a>
+        <a href="#toolkit" class="mob-link">02 / Toolkit &amp; MIS</a>
+        <a href="#fieldwork" class="mob-link">03 / Photos &amp; Videos</a>
+        <a href="#credentials" class="mob-link">04 / Certificates &amp; IP</a>
+        <a href="#journey" class="mob-link">05 / Career &amp; Education</a>
+        <a href="#contact" class="mob-link">06 / Contact</a>
       </div>
-      <button id="mob-resume-btn" class="btn-forest w-full" type="button">Open Summary CV &#8599;</button>
+      <div style="display:flex; flex-direction:column; gap:0.6rem;">
+        <button id="mob-tour-btn" class="btn-cobalt w-full" type="button">&#9654; Take Guided Tour</button>
+        <button id="mob-cv-btn" class="btn-outline w-full" type="button">Open Summary CV &#8599;</button>
+      </div>
     </div>
   </div>
 
   <main>
-    <!-- ==================== 00 · HERO ==================== -->
+    <!-- ==================== 00 · FIGMA-INSPIRED CANVAS HERO ==================== -->
     <section id="hero" class="hero-section">
       <div class="container hero-grid">
         <div class="hero-left">
-          <div class="coord-pill">
-            <span class="pulse-dot"></span>
-            <span>21.1458&deg; N, 79.0882&deg; E &middot; NAGPUR, INDIA &middot; SENIOR COORDINATOR (ITDP)</span>
+          <div class="token-chip-row">
+            <span class="token-chip"><i class="swatch"></i> #F8F9FA &middot; field-canvas</span>
+            <span class="token-chip mono-tag">21.15&deg; N, 79.09&deg; E &middot; NAGPUR</span>
           </div>
 
-          <h1 class="hero-title">
-            Bridging <span class="serif-italic">Grassroots</span><br />
-            Realities &amp; Institutional<br />
-            <span class="accent-underline">Impact.</span>
+          <div class="hero-name-underline">Sumedh Khillare</div>
+
+          <h1 class="hero-headline">
+            builds
+            <span class="figma-box" id="hero-figma-box">
+              <span class="fh fh-tl"></span><span class="fh fh-tr"></span>
+              <span class="fh fh-bl"></span><span class="fh fh-br"></span>
+              <!-- Pixel Field Buddy perched on the Figma frame -->
+              <span class="pixel-buddy" aria-hidden="true">
+                <svg width="46" height="46" viewBox="0 0 46 46">
+                  <rect x="8" y="10" width="30" height="22" rx="4" fill="#E05A2B"/>
+                  <rect x="14" y="16" width="6" height="6" fill="#fff"/>
+                  <rect x="26" y="16" width="6" height="6" fill="#fff"/>
+                  <rect x="16" y="18" width="2" height="2" fill="#111"/>
+                  <rect x="28" y="18" width="2" height="2" fill="#111"/>
+                  <rect x="12" y="32" width="6" height="8" fill="#0F2923"/>
+                  <rect x="28" y="32" width="6" height="8" fill="#0F2923"/>
+                  <rect x="2" y="14" width="6" height="4" fill="#059669"/>
+                  <rect x="38" y="14" width="6" height="4" fill="#059669"/>
+                </svg>
+              </span>
+              <span class="figma-dims" id="hero-dims">480 &times; 68</span>
+              programmes &amp; systems
+            </span>
+            <br />that feel <span class="highlight-italic">human.</span>
           </h1>
 
-          <p class="hero-lead">
-            First-generation learner and Electrical Engineer turned Development Sector Coordinator. With <strong>3+ years</strong> across education access, PwD livelihoods, tribal outreach, and community mobilisation, I build programmes that turn institutional intent into measurable human outcomes.
+          <p class="hero-bio">
+            First-generation learner &amp; Electrical Engineer turned <strong>Senior Coordinator (ITDP)</strong> at Eklavya India Foundation. Training <strong>300+</strong> first-gen youth, launching <strong>3 PwD skill centres</strong> (90+ placements), and bridging grassroots mobilisation with <strong>Gunjan MIS</strong> &amp; <strong>Power BI</strong>.
           </p>
 
-          <div class="hero-cta-row">
-            <a href="#atlas" class="btn-forest">Explore Development Map &darr;</a>
-            <a href="#credentials" class="btn-terracotta">Inspect Certificates &amp; IP &#8599;</a>
-            <a href="assets/Copyright_Certificate_L132157_2023.pdf" target="_blank" rel="noopener noreferrer" class="btn-forest-outline">Copyright PDF &#8599;</a>
+          <div class="spec-line mono-tag">
+            <span class="red-tick">|</span> 3+ yrs &bull; ISDM PGP-DM &bull; MSW Pursuing &bull; Copyright Reg. L-132157/2023
           </div>
 
-          <div class="hero-kpi-strip">
-            <div class="kpi-chip">
-              <strong>258&ndash;300+</strong>
-              <span>Mentorship Enrolments</span>
-            </div>
-            <div class="kpi-chip">
-              <strong>35</strong>
-              <span>Colleges Reached</span>
-            </div>
-            <div class="kpi-chip">
-              <strong>90+</strong>
-              <span>PwD Placements</span>
-            </div>
-            <div class="kpi-chip">
-              <strong>3</strong>
-              <span>PwD Skill Centres</span>
-            </div>
-            <div class="kpi-chip">
-              <strong>Rs. 80K</strong>
-              <span>Crowdfunded (3 Days)</span>
-            </div>
+          <div class="hero-cta-row">
+            <button id="hero-tour-btn" class="btn-cobalt" type="button">
+              <span>&#9654; Take the tour</span>
+              <span class="tour-dur">1:00</span>
+            </button>
+            <a href="#atlas" class="hero-text-link">or jump straight to the India map &rarr;</a>
           </div>
         </div>
 
+        <!-- Right Interactive Dot-Matrix + Portrait Switcher Card (M. Pranav style) -->
         <div class="hero-right">
-          <div class="portrait-dossier">
-            <div class="dossier-top">
-              <span class="mono-tag">FIELD PROFILE // 2026</span>
-              <span class="sector-pill sector-pill--emerald">ISDM &bull; MSW &bull; B.E.</span>
+          <div class="dot-card" id="dot-card">
+            <div class="dot-card-tabs">
+              <button class="dc-tab active" data-dc-mode="portrait" type="button">Portrait</button>
+              <button class="dc-tab" data-dc-mode="matrix" type="button">Dot Matrix</button>
+              <button class="dc-tab" data-dc-mode="impact" type="button">300+ Impact</button>
             </div>
-            <div class="portrait-box">
-              <img src="assets/sumedh-portrait.jpg" alt="Sumedh Khillare formal portrait" />
+
+            <div id="dc-view-portrait" class="dc-view active">
+              <div class="portrait-wrap">
+                <img src="assets/sumedh-portrait.jpg" alt="Sumedh Khillare portrait" />
+              </div>
+              <div class="portrait-meta">
+                <div>
+                  <strong>Sumedh Sahebrao Khillare</strong>
+                  <span>Senior Coordinator (ITDP) &bull; Eklavya India Foundation</span>
+                </div>
+                <span class="mono-tag pill-emerald">ON-SITE</span>
+              </div>
             </div>
-            <div class="dossier-foot">
-              <div class="dossier-name">Sumedh Sahebrao Khillare</div>
-              <div class="dossier-role">Senior Coordinator (ITDP) &middot; Eklavya India Foundation</div>
-              <div class="sector-tags">
-                <span class="tag-dot tag-dot--emerald">Higher Education</span>
-                <span class="tag-dot tag-dot--cobalt">PwD Livelihoods &amp; MIS</span>
-                <span class="tag-dot tag-dot--terracotta">Rural Mobilisation</span>
+
+            <div id="dc-view-matrix" class="dc-view">
+              <canvas id="dot-matrix-canvas" width="320" height="320" aria-label="Interactive dot matrix visual"></canvas>
+              <div class="matrix-prompt-row">
+                <button id="matrix-cycle-btn" class="matrix-pill" type="button">Who was it built for? &#8635;</button>
+              </div>
+            </div>
+
+            <div id="dc-view-impact" class="dc-view">
+              <div class="impact-mini-grid">
+                <div class="im-tile"><strong>258&ndash;300+</strong><span>Mentorship Enrolments</span></div>
+                <div class="im-tile"><strong>35</strong><span>Nagpur Colleges</span></div>
+                <div class="im-tile"><strong>90+</strong><span>PwD Placements</span></div>
+                <div class="im-tile"><strong>3</strong><span>PwD Skill Centres</span></div>
+                <div class="im-tile"><strong>Rs. 80K</strong><span>Deekshabhoomi Stall</span></div>
+                <div class="im-tile"><strong>500+</strong><span>Lokmitra Relief Kits</span></div>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Bottom Telemetry Bar inside Hero -->
+      <div class="hero-telemetry">
+        <div class="container telemetry-inner">
+          <div class="tel-left"><i class="dot-green"></i> Atlas online &middot; All 11 field nodes verified</div>
+          <div class="tel-center mono-tag">HOVER OR CLICK ANY NODE, SKILL, OR CREDENTIAL TO INSPECT</div>
+          <div id="cursor-coords" class="tel-right mono-tag">x 0 y 0</div>
+        </div>
+      </div>
     </section>
 
-    <!-- ==================== 01 · INTERACTIVE DEVELOPMENT IMPACT MAP ==================== -->
+    <!-- ==================== 01 · REAL INTERACTIVE LEAFLET INDIA MAP ==================== -->
     <section id="atlas" class="section-block section-alt">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">01 / GEOGRAPHIES OF IMPACT</span>
-            <h2 class="section-title">Interactive Development Field Map</h2>
+            <span class="eyebrow">01 / LIVE DEVELOPMENT CARTOGRAPHY</span>
+            <h2 class="section-title">Interactive India Field Map</h2>
           </div>
-          <p class="section-sub">Select a sector or click any active field node across India to inspect interventions, partners, and verified outcomes.</p>
+          <div class="zoom-presets">
+            <button class="zoom-btn active" data-zoom="india" type="button">All India</button>
+            <button class="zoom-btn" data-zoom="vidarbha" type="button">Vidarbha ITDP</button>
+            <button class="zoom-btn" data-zoom="maharashtra" type="button">Maharashtra PwD</button>
+            <button class="zoom-btn" data-zoom="north" type="button">North &amp; Rural</button>
+          </div>
         </div>
 
-        <div class="sector-filter-bar" role="tablist" aria-label="Development sector filters">
-          <button class="sector-tab active" data-sector="all">All Sectors (11 Regions)</button>
+        <div class="sector-filter-bar" role="tablist" aria-label="Filter map by development sector">
+          <button class="sector-tab active" data-sector="all">All Sectors (11 Nodes)</button>
           <button class="sector-tab" data-sector="education">Higher Education &amp; ITDP</button>
-          <button class="sector-tab" data-sector="livelihood">PwD Livelihoods &amp; MIS</button>
+          <button class="sector-tab" data-sector="livelihood">PwD Livelihoods &amp; Gunjan MIS</button>
           <button class="sector-tab" data-sector="community">Grassroots &amp; Rural Immersion</button>
           <button class="sector-tab" data-sector="policy">Policy, Training &amp; IP</button>
         </div>
 
         <div class="map-workspace">
-          <!-- Custom Minimalist Vector India Cartography -->
-          <div class="map-canvas-card">
-            <div class="map-canvas-head">
-              <span class="mono-tag">INDIA FIELD CORRIDOR &middot; VECTOR ATLAS</span>
-              <span class="mono-tag" id="map-active-count">11 ACTIVE NODES</span>
+          <div class="map-card">
+            <div class="map-card-top">
+              <span class="mono-tag">REAL VECTOR TILE MAP &middot; LEAFLET + CARTO</span>
+              <span id="map-node-count" class="mono-tag">11 ACTIVE NODES</span>
             </div>
-
-            <div class="svg-map-wrap">
-              <svg id="india-atlas-svg" viewBox="0 0 600 660" role="img" aria-label="Interactive map of Sumedh Khillare's development work across India">
-                <defs>
-                  <pattern id="mapGrid" width="30" height="30" patternUnits="userSpaceOnUse">
-                    <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(14,41,35,0.06)" stroke-width="0.8"/>
-                  </pattern>
-                  <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#059669" stop-opacity="0.28"/>
-                    <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
-                  </radialGradient>
-                </defs>
-
-                <rect width="600" height="660" fill="url(#mapGrid)" rx="16"/>
-
-                <!-- Stylized Minimalist India Mainland Silhouette -->
-                <path class="india-outline" d="
-                  M 225,45 L 258,42 L 285,68 L 308,95 L 296,125 L 330,152 L 372,176
-                  L 415,192 L 456,195 L 495,180 L 534,195 L 548,225 L 516,258
-                  L 486,252 L 478,286 L 456,272 L 432,262 L 420,296 L 402,330
-                  L 375,358 L 348,390 L 315,432 L 286,478 L 266,530 L 246,586
-                  L 228,616 L 210,590 L 188,538 L 168,480 L 148,422 L 136,368
-                  L 124,330 L 88,318 L 72,286 L 96,262 L 122,254 L 118,224
-                  L 144,186 L 166,144 L 186,105 L 198,66 Z
-                "/>
-
-                <!-- Highlighted Maharashtra + Central India Focus Ring -->
-                <circle cx="235" cy="340" r="88" fill="url(#hubGlow)"/>
-
-                <!-- Connection Arcs from Nagpur Hub (255, 336) -->
-                <g id="map-arcs" class="map-arcs"></g>
-
-                <!-- Interactive Field Nodes rendered by JS -->
-                <g id="map-nodes"></g>
-              </svg>
+            <div id="leaflet-map" class="leaflet-map-box"></div>
+            <div class="map-legend-row">
+              <span><i class="lg-dot" style="background:#059669"></i> Education &amp; ITDP</span>
+              <span><i class="lg-dot" style="background:#2563EB"></i> PwD Livelihoods</span>
+              <span><i class="lg-dot" style="background:#E05A2B"></i> Grassroots &amp; Rural</span>
+              <span><i class="lg-dot" style="background:#D97706"></i> Policy &amp; Academic</span>
             </div>
-
-            <div class="map-legend">
-              <span><i class="leg-dot leg--education"></i> Education &amp; ITDP</span>
-              <span><i class="leg-dot leg--livelihood"></i> PwD Livelihoods</span>
-              <span><i class="leg-dot leg--community"></i> Grassroots &amp; Rural</span>
-              <span><i class="leg-dot leg--policy"></i> Policy &amp; Academic</span>
-            </div>
-
-            <!-- Quick Node Selector Strip for Mobile & Keyboard -->
-            <div id="map-quick-pills" class="map-quick-pills"></div>
+            <div id="map-city-pills" class="map-city-pills"></div>
           </div>
 
-          <!-- Live Field Node Dossier -->
-          <aside class="map-dossier-card" aria-live="polite">
-            <div class="dossier-meta-row">
-              <span id="node-coords" class="mono-tag">21.15&deg; N, 79.09&deg; E</span>
-              <span id="node-sector-badge" class="sector-badge">EDUCATION &amp; ITDP</span>
+          <aside class="map-dossier" aria-live="polite">
+            <div class="dossier-head">
+              <span id="d-coords" class="mono-tag">21.1458&deg; N, 79.0882&deg; E</span>
+              <span id="d-sector" class="badge-pill">EDUCATION &amp; ITDP</span>
             </div>
-            <h3 id="node-title" class="node-title">Nagpur &mdash; Central Hub</h3>
-            <div id="node-org" class="node-org">Eklavya India Foundation &bull; NIT &bull; MSW</div>
-            <p id="node-desc" class="node-desc"></p>
-
-            <div class="node-highlights-wrap">
-              <span class="mono-tag">VERIFIED GROUND INTERVENTIONS</span>
-              <ul id="node-bullets" class="node-bullets"></ul>
+            <h3 id="d-title" class="d-title">Nagpur &mdash; Central Hub</h3>
+            <div id="d-org" class="d-org">Eklavya India Foundation &bull; NIT &bull; MSW</div>
+            <p id="d-desc" class="d-desc"></p>
+            <div class="d-list-wrap">
+              <span class="mono-tag">GROUND INTERVENTIONS</span>
+              <ul id="d-bullets" class="d-bullets"></ul>
             </div>
-
-            <div id="node-metrics" class="node-metrics"></div>
+            <div id="d-metrics" class="d-metrics"></div>
           </aside>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 02 · FIELDWORK PHOTO ESSAY & LINKEDIN VIDEOS ==================== -->
-    <section id="fieldwork" class="section-block">
+    <!-- ==================== 02 · INTERACTIVE TOOLKIT & HUD DOSSIER (SANKET-STYLE) ==================== -->
+    <section id="toolkit" class="section-block">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">02 / VOICES &amp; FOOTAGE FROM THE FIELD</span>
-            <h2 class="section-title">Grassroots Photos &amp; LinkedIn Video Dispatches</h2>
+            <span class="eyebrow">02 / THE DEVELOPMENT TOOLKIT</span>
+            <h2 class="section-title">Skills, MIS &amp; Field Competencies</h2>
           </div>
-          <a href="https://www.linkedin.com/in/sumedh-khillare-888431252/recent-activity/all/" target="_blank" rel="noopener noreferrer" class="text-link">Full LinkedIn Feed &#8599;</a>
+          <span class="mono-tag">CLICK ANY SKILL TO OPEN HUD DOSSIER</span>
         </div>
 
-        <!-- Lokmitra Trust Photo Essay (3 Uploaded Photos) + MANUU Workshop -->
-        <div class="gallery-feature-grid">
-          <div class="lokmitra-essay-card">
-            <div class="essay-header">
+        <div class="skill-cat-tabs" role="tablist">
+          <button class="skill-tab active" data-scat="all">ALL</button>
+          <button class="skill-tab" data-scat="programme">PROGRAMME &amp; ITDP</button>
+          <button class="skill-tab" data-scat="mis">MIS &amp; ANALYTICS</button>
+          <button class="skill-tab" data-scat="community">COMMUNITY &amp; CSR</button>
+          <button class="skill-tab" data-scat="engineering">ENGINEERING &amp; IP</button>
+        </div>
+
+        <div id="skills-grid" class="skills-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 03 · LOKMITRA PHOTOS, MANUU & LINKEDIN VIDEOS ==================== -->
+    <section id="fieldwork" class="section-block section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">03 / VOICES &amp; FOOTAGE FROM THE FIELD</span>
+            <h2 class="section-title">Lokmitra Grassroots Photos &amp; LinkedIn Videos</h2>
+          </div>
+          <a href="https://www.linkedin.com/in/sumedh-khillare-888431252/recent-activity/all/" target="_blank" rel="noopener noreferrer" class="hero-text-link">Full LinkedIn Feed &#8599;</a>
+        </div>
+
+        <div class="gallery-grid">
+          <div class="lokmitra-card">
+            <div class="lok-head">
               <div>
-                <span class="sector-badge sector-badge--terracotta">LOKMITRA TRUST FOR HUMAN DEVELOPMENT &bull; YAVATMAL</span>
+                <span class="badge-pill badge-pill--terracotta">LOKMITRA TRUST FOR HUMAN DEVELOPMENT &bull; YAVATMAL</span>
                 <h3>Community Mobilisation &amp; Pardhi Pod Outreach</h3>
               </div>
               <span class="mono-tag">NOV 2022 &ndash; DEC 2023</span>
             </div>
-            <p class="essay-copy">
-              On-ground engagement with children and women from the marginalised <strong>Pardhi Pod</strong> community—facilitating primary education for learners aged 8&ndash;14 (helping them read, write their names, and sit school exams), leading women&rsquo;s enhancement initiatives, and distributing <strong>500+ grocery &amp; relief kits</strong>.
+            <p class="lok-desc">
+              Field outreach with children and families from the marginalised <strong>Pardhi Pod</strong> community—facilitating primary education for children aged 8&ndash;14 (helping them read, write their names, and appear for school exams), leading women&rsquo;s enhancement initiatives, and distributing <strong>500+ COVID-19 grocery kits</strong>.
             </p>
             <div class="photo-trio">
-              <button type="button" class="photo-thumb" data-photo="assets/lokmitra-1.jpg" data-caption="Lokmitra Trust Field Outreach — Engaging directly with children and community members in Yavatmal.">
+              <button class="photo-btn" type="button" data-photo="assets/lokmitra-1.jpg" data-caption="Lokmitra Trust Field Outreach — Engaging directly with children and community members in Yavatmal.">
                 <img src="assets/lokmitra-1.jpg" alt="Sumedh interacting with children during Lokmitra Trust outreach" />
               </button>
-              <button type="button" class="photo-thumb" data-photo="assets/lokmitra-2.jpg" data-caption="Lokmitra Trust — Distributing support kits and building rapport with Pardhi Pod families.">
-                <img src="assets/lokmitra-2.jpg" alt="Sumedh handing items to children during Lokmitra Trust fieldwork" />
+              <button class="photo-btn" type="button" data-photo="assets/lokmitra-2.jpg" data-caption="Lokmitra Trust — Distributing support kits and connecting with Pardhi Pod families.">
+                <img src="assets/lokmitra-2.jpg" alt="Sumedh distributing items during Lokmitra Trust fieldwork" />
               </button>
-              <button type="button" class="photo-thumb" data-photo="assets/lokmitra-3.jpg" data-caption="Lokmitra Trust — Grassroots community mobilisation and youth education drive.">
+              <button class="photo-btn" type="button" data-photo="assets/lokmitra-3.jpg" data-caption="Lokmitra Trust — Grassroots community mobilisation and youth education drive.">
                 <img src="assets/lokmitra-3.jpg" alt="Sumedh with children and mothers during community outreach" />
               </button>
             </div>
           </div>
 
-          <div class="manuu-feature-card">
-            <span class="sector-badge sector-badge--amber">MANUU HYDERABAD &bull; 28&ndash;30 OCT 2026</span>
+          <div class="manuu-card">
+            <span class="badge-pill badge-pill--amber">MANUU HYDERABAD &bull; 28&ndash;30 OCT 2026</span>
             <h3>National Workshop on Social Defence</h3>
-            <button type="button" class="manuu-photo-btn" data-photo="assets/manuu-workshop.jpg" data-caption="Receiving Certificate of Participation at the Three-Day National Workshop on Social Defence Issues for Social Work Educators — MANUU Hyderabad &amp; National Institute of Social Defence (Ministry of Social Justice &amp; Empowerment, GoI).">
+            <button class="manuu-btn" type="button" data-photo="assets/manuu-workshop.jpg" data-caption="Receiving Certificate of Participation at the Three-Day National Workshop on Social Defence Issues for Social Work Educators — MANUU Hyderabad &amp; National Institute of Social Defence (Ministry of Social Justice &amp; Empowerment, GoI).">
               <img src="assets/manuu-workshop.jpg" alt="Sumedh Khillare receiving certificate at MANUU Hyderabad" />
             </button>
-            <p class="manuu-caption">
-              Department of Social Work, Maulana Azad National Urdu University (MANUU) in collaboration with the <strong>National Institute of Social Defence</strong> (Ministry of Social Justice &amp; Empowerment, GoI).
+            <p class="lok-desc" style="font-size:0.86rem;">
+              Organised by Dept. of Social Work, Maulana Azad National Urdu University (MANUU) with the <strong>National Institute of Social Defence</strong> (Ministry of Social Justice &amp; Empowerment, GoI).
             </p>
           </div>
         </div>
 
-        <!-- LinkedIn Videos & Field Dispatches -->
-        <div class="videos-header-row">
+        <div class="videos-top">
           <div>
             <span class="eyebrow">CURATED FROM LINKEDIN ACTIVITY</span>
-            <h3 class="sub-section-title">Video Dispatches &amp; Field Reports</h3>
+            <h3 class="sub-h3">11 Video Dispatches &amp; Field Reports</h3>
           </div>
-          <div class="video-filters" role="tablist" aria-label="Filter videos">
+          <div class="v-filter-row">
             <button class="v-filter active" data-vcat="all">All Dispatches (11)</button>
             <button class="v-filter" data-vcat="eklavya">Eklavya &amp; ITDP</button>
             <button class="v-filter" data-vcat="lokmitra">Lokmitra Trust</button>
@@ -299,106 +387,68 @@
       </div>
     </section>
 
-    <!-- ==================== 03 · CREDENTIALS, CERTIFICATES & IP VAULT ==================== -->
-    <section id="credentials" class="section-block section-alt">
+    <!-- ==================== 04 · CREDENTIALS & COPYRIGHT VAULT ==================== -->
+    <section id="credentials" class="section-block">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">03 / VERIFIED CREDENTIALS &amp; INTELLECTUAL PROPERTY</span>
+            <span class="eyebrow">04 / VERIFIED CREDENTIALS &amp; INTELLECTUAL PROPERTY</span>
             <h2 class="section-title">Certificates, Training &amp; Copyright Registry</h2>
           </div>
-          <span class="mono-tag">CLICK ANY CREDENTIAL FOR FULL SPECIFICATION</span>
+          <span class="mono-tag">EXACT SCOPE, HOURS &amp; MODULES EXPLAINED</span>
         </div>
 
         <div id="credentials-grid" class="credentials-grid"></div>
       </div>
     </section>
 
-    <!-- ==================== 04 · CAREER TIMELINE, EDUCATION & RESEARCH ==================== -->
-    <section id="journey" class="section-block">
+    <!-- ==================== 05 · CAREER TIMELINE & EDUCATION ==================== -->
+    <section id="journey" class="section-block section-alt">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">04 / CAREER TRAJECTORY</span>
-            <h2 class="section-title">Experience, Education &amp; Core Toolkit</h2>
+            <span class="eyebrow">05 / CAREER &amp; ACADEMIC PATH</span>
+            <h2 class="section-title">Experience, Education &amp; Research</h2>
           </div>
-          <a href="https://www.linkedin.com/in/sumedh-khillare-888431252/" target="_blank" rel="noopener noreferrer" class="text-link">LinkedIn Profile &#8599;</a>
+          <a href="https://www.linkedin.com/in/sumedh-khillare-888431252/" target="_blank" rel="noopener noreferrer" class="hero-text-link">LinkedIn Profile &#8599;</a>
         </div>
 
-        <div id="experience-timeline" class="experience-timeline"></div>
+        <div id="exp-list" class="exp-list"></div>
 
-        <div class="journey-bottom-grid">
-          <!-- Education -->
-          <div class="panel-surface">
+        <div class="edu-research-grid">
+          <div class="white-panel">
             <span class="eyebrow">ACADEMIC FOUNDATION</span>
-            <h3 class="sub-section-title" style="margin-bottom:1.25rem;">Education</h3>
-            <div class="edu-list">
-              <article class="edu-card">
-                <div class="edu-row-top">
-                  <h4>Master of Social Work (MSW)</h4>
-                  <span class="mono-tag badge-soft">PURSUING</span>
-                </div>
-                <p>BP National Institute of Social Work</p>
-              </article>
-              <article class="edu-card">
-                <div class="edu-row-top">
-                  <h4>PG Programme in Development Management (PGP-DM)</h4>
-                  <span class="mono-tag">JUL 2024 &ndash; JUN 2025</span>
-                </div>
-                <p>Indian School of Development Management (ISDM) &bull; 8th Cohort</p>
-              </article>
-              <article class="edu-card">
-                <div class="edu-row-top">
-                  <h4>B.E. in Electrical Engineering</h4>
-                  <span class="mono-tag">DEC 2020 &ndash; NOV 2023</span>
-                </div>
-                <p>Nagpur Institute of Technology, Katol Road (RTM Nagpur University)</p>
-              </article>
-              <article class="edu-card">
-                <div class="edu-row-top">
-                  <h4>Diploma in Electrical Engineering</h4>
-                  <span class="mono-tag">2015 &ndash; 2020</span>
-                </div>
-                <p>Dr. N. P. Hirani Institute of Polytechnic, Pusad &bull; <strong>84.64% Distinction</strong> (MSBTE: 81.76%)</p>
-              </article>
+            <h3 class="sub-h3" style="margin-bottom:1rem;">Education</h3>
+            <div class="edu-stack">
+              <div class="edu-row"><div><strong>Master of Social Work (MSW)</strong><span>BP National Institute of Social Work</span></div><span class="mono-tag badge-pill">PURSUING</span></div>
+              <div class="edu-row"><div><strong>PGP in Development Management (8th Cohort)</strong><span>Indian School of Development Management (ISDM)</span></div><span class="mono-tag">2024 &ndash; 2025</span></div>
+              <div class="edu-row"><div><strong>B.E. in Electrical Engineering</strong><span>Nagpur Institute of Technology (RTMNU)</span></div><span class="mono-tag">2020 &ndash; 2023</span></div>
+              <div class="edu-row"><div><strong>Diploma in Electrical Engineering (84.64% Distinction)</strong><span>Dr. N. P. Hirani Institute of Polytechnic, Pusad (MSBTE: 81.76%)</span></div><span class="mono-tag">2015 &ndash; 2020</span></div>
             </div>
           </div>
 
-          <!-- Skills & Engineering-to-Development Research -->
-          <div class="panel-surface">
-            <span class="eyebrow">COMPETENCIES &amp; RESEARCH</span>
-            <h3 class="sub-section-title" style="margin-bottom:1.25rem;">Skills, Tools &amp; Innovation</h3>
-            <div class="skill-groups">
-              <div class="skill-group">
-                <div class="sg-label">Programme &amp; Grassroots Operations</div>
-                <div class="pill-wrap">
-                  <span>Training &amp; Programme Coordination</span>
-                  <span>ITDP &amp; Tribal Outreach</span>
-                  <span>PwD Livelihood Operations</span>
-                  <span>CSR Donor Reporting</span>
-                  <span>Stakeholder &amp; Partner Management</span>
-                  <span>Community Mobilisation</span>
-                  <span>Residential Bootcamps</span>
-                  <span>Crowdfunding</span>
+          <div class="white-panel">
+            <span class="eyebrow">PUBLICATIONS &amp; RECOGNITION</span>
+            <h3 class="sub-h3" style="margin-bottom:1rem;">Research &amp; Innovation</h3>
+            <div class="edu-stack">
+              <div class="edu-row">
+                <div>
+                  <strong>Govt. of India Copyright Registration (L-132157/2023)</strong>
+                  <span>Co-Author &amp; Owner of <em>The Ultra Violet Rays Disinfection System</em> (UV-C &amp; UV-B low-cost bacterial sanitization).</span>
+                </div>
+                <a href="assets/Copyright_Certificate_L132157_2023.pdf" target="_blank" rel="noopener noreferrer" class="mono-tag" style="color:var(--blue);">PDF &#8599;</a>
+              </div>
+              <div class="edu-row">
+                <div>
+                  <strong>IRJMETS Research Paper &amp; Conference Awards</strong>
+                  <span>Published research paper in IRJMETS; won Best Presentation at an international conference, B-Plan Hackathon &amp; GNIT competitions.</span>
                 </div>
               </div>
-              <div class="skill-group">
-                <div class="sg-label">MIS, Analytics &amp; Digital Tools</div>
-                <div class="pill-wrap">
-                  <span>Gunjan MIS</span>
-                  <span>Power BI</span>
-                  <span>Microsoft Excel</span>
-                  <span>M&amp;E Documentation</span>
-                  <span>Canva</span>
-                  <span>MS Office</span>
-                  <span>C Programming (LinkedIn Verified)</span>
+              <div class="edu-row">
+                <div>
+                  <strong>ISDM Rural Immersion (Gonda, UP) &amp; PRA</strong>
+                  <span>15-day PLC-4 Rural Immersion with Educate Girls, Participatory Rural Appraisal with PRIA India, and #DoDM2024.</span>
                 </div>
-              </div>
-              <div class="skill-group">
-                <div class="sg-label">Published Research &amp; Awards</div>
-                <p class="research-note">
-                  Published a research paper in <strong>IRJMETS</strong>; won <strong>Best Presentation</strong> at an international conference and awards in <strong>B-Plan Hackathon</strong> &amp; <strong>GNIT Project Competitions</strong> for <em>The Ultra Violet Rays Disinfection System</em> (Govt. Copyright Reg. <code>L-132157/2023</code>).
-                </p>
               </div>
             </div>
           </div>
@@ -406,71 +456,44 @@
       </div>
     </section>
 
-    <!-- ==================== 05 · CONTACT & FOOTER ==================== -->
-    <section id="contact" class="section-block section-dark-footer">
+    <!-- ==================== 06 · CONTACT & FOOTER ==================== -->
+    <section id="contact" class="section-block dark-footer">
       <div class="container">
         <div class="contact-grid">
           <div>
-            <span class="eyebrow" style="color:#6EE7B7;">05 / COLLABORATE</span>
-            <h2 class="footer-headline">Open to Programme Management, Education, Livelihoods &amp; CSR Roles.</h2>
-            <p class="footer-sub">
-              Reach out for social sector partnerships, programme coordination, MIS &amp; M&amp;E implementation, or youth mentorship collaborations.
-            </p>
-
-            <div class="contact-cards">
-              <div class="c-card">
-                <div>
-                  <span class="mono-tag">PRIMARY EMAIL</span>
-                  <a href="mailto:sumedhvimalkhillare@gmail.com">sumedhvimalkhillare@gmail.com</a>
-                </div>
-                <button class="copy-btn" data-copy="sumedhvimalkhillare@gmail.com" type="button">Copy</button>
-              </div>
-              <div class="c-card">
-                <div>
-                  <span class="mono-tag">ISDM ALUMNI EMAIL</span>
-                  <a href="mailto:sumedh.khillare@alum.isdm.org.in">sumedh.khillare@alum.isdm.org.in</a>
-                </div>
-                <button class="copy-btn" data-copy="sumedh.khillare@alum.isdm.org.in" type="button">Copy</button>
-              </div>
-              <div class="c-card">
-                <div>
-                  <span class="mono-tag">PHONE / WHATSAPP</span>
-                  <a href="tel:+919156101358">+91 9156101358</a>
-                </div>
-                <button class="copy-btn" data-copy="+91 9156101358" type="button">Copy</button>
-              </div>
+            <span class="eyebrow" style="color:#60A5FA;">06 / COLLABORATE</span>
+            <h2 class="footer-h2">Open to Programme Management, Education, Livelihoods &amp; CSR Roles.</h2>
+            <p class="footer-lead">Let&rsquo;s build measurable grassroots programmes, inclusive livelihood centres, or MIS-backed impact initiatives.</p>
+            <div class="c-cards">
+              <div class="c-item"><div><span class="mono-tag">PRIMARY EMAIL</span><a href="mailto:sumedhvimalkhillare@gmail.com">sumedhvimalkhillare@gmail.com</a></div><button class="copy-btn" data-copy="sumedhvimalkhillare@gmail.com" type="button">Copy</button></div>
+              <div class="c-item"><div><span class="mono-tag">ISDM ALUMNI EMAIL</span><a href="mailto:sumedh.khillare@alum.isdm.org.in">sumedh.khillare@alum.isdm.org.in</a></div><button class="copy-btn" data-copy="sumedh.khillare@alum.isdm.org.in" type="button">Copy</button></div>
+              <div class="c-item"><div><span class="mono-tag">PHONE / WHATSAPP</span><a href="tel:+919156101358">+91 9156101358</a></div><button class="copy-btn" data-copy="+91 9156101358" type="button">Copy</button></div>
             </div>
           </div>
 
           <form id="contact-form" class="contact-form">
-            <span class="mono-tag" style="color:#6EE7B7;">SEND AN INQUIRY BRIEF</span>
+            <span class="mono-tag" style="color:#60A5FA;">SEND AN INQUIRY BRIEF</span>
+            <div class="f-row"><label for="f-name">Name / Organisation</label><input id="f-name" type="text" placeholder="e.g. CSR Programme Lead" required /></div>
             <div class="f-row">
-              <label for="f-name">Your Name / Organisation</label>
-              <input id="f-name" type="text" placeholder="e.g. Programme Lead, CSR Foundation" required />
-            </div>
-            <div class="f-row">
-              <label for="f-topic">Collaboration Area</label>
+              <label for="f-topic">Focus Area</label>
               <select id="f-topic">
-                <option>Education &amp; Mentorship Programme</option>
-                <option>PwD Livelihoods &amp; Skilling Centre</option>
-                <option>CSR Partnership / Donor Reporting</option>
+                <option>Education &amp; ITDP Mentorship</option>
+                <option>PwD Livelihoods &amp; Skill Centres</option>
+                <option>CSR Donor Reporting &amp; Partnerships</option>
                 <option>MIS, M&amp;E &amp; Field Research</option>
                 <option>Full-Time Programme Role</option>
               </select>
             </div>
-            <div class="f-row">
-              <label for="f-msg">Message</label>
-              <textarea id="f-msg" rows="3" placeholder="Share role, geography, or partnership goals..." required></textarea>
-            </div>
-            <button type="submit" class="btn-terracotta w-full">Compose Email Inquiry &#8599;</button>
+            <div class="f-row"><label for="f-msg">Message</label><textarea id="f-msg" rows="3" placeholder="Share role, location, or partnership details..." required></textarea></div>
+            <button type="submit" class="btn-cobalt w-full">Compose Email Inquiry &#8599;</button>
           </form>
         </div>
 
-        <footer class="footer-bottom">
-          <div>Sumedh Khillare &middot; Development Professional &amp; Programme Coordinator</div>
+        <footer class="footer-bar">
+          <div>Sumedh Khillare &middot; Development Sector &amp; Programme Impact Atlas</div>
           <div class="footer-links">
             <a href="https://www.linkedin.com/in/sumedh-khillare-888431252/" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
-            <a href="assets/Copyright_Certificate_L132157_2023.pdf" target="_blank" rel="noopener noreferrer">Copyright Certificate &#8599;</a>
+            <a href="assets/Copyright_Certificate_L132157_2023.pdf" target="_blank" rel="noopener noreferrer">Copyright PDF &#8599;</a>
             <a href="mailto:sumedhvimalkhillare@gmail.com">Email &#8599;</a>
           </div>
         </footer>
@@ -478,24 +501,50 @@
     </section>
   </main>
 
-  <!-- Copy Notification Toast -->
-  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite">Copied!</div>
+  <!-- Scroll-reactive Field Guide Mascot (Bottom-Left) -->
+  <div id="field-buddy" class="field-buddy">
+    <button id="buddy-close" class="buddy-x" type="button" aria-label="Dismiss">&times;</button>
+    <div class="buddy-avatar">MAP</div>
+    <div id="buddy-msg" class="buddy-msg">11 GPS nodes active across India.</div>
+  </div>
 
-  <!-- Universal Modal (Video, Photo Lightbox, Credential Detail, Summary CV) -->
+  <!-- Right-Side HUD Skill Dossier Drawer (Sanket-style) -->
+  <aside id="skill-drawer" class="skill-drawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <span class="mono-tag">COMPETENCY FILE // HUD</span>
+          <h3 id="sd-title" class="sd-title">Gunjan MIS</h3>
+        </div>
+        <button class="icon-x-btn" data-close-drawer type="button">&times;</button>
+      </div>
+      <div id="sd-cat" class="badge-pill">MIS &amp; ANALYTICS</div>
+      <p id="sd-desc" class="d-desc"></p>
+      <div class="sd-sec"><span class="mono-tag">LINKED INTERVENTIONS</span><div id="sd-projects" class="sd-list"></div></div>
+      <div class="sd-sec"><span class="mono-tag">FIELD ROLES</span><div id="sd-roles" class="sd-list"></div></div>
+      <button id="sd-cv-btn" class="btn-cobalt w-full" style="margin-top:auto;" type="button">Open Summary CV &#8599;</button>
+    </div>
+  </aside>
+
+  <!-- Universal Modal (Video, Lightbox, Credentials, CV, Ask Atlas Chat) -->
   <div id="atlas-modal" class="atlas-modal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-box">
       <div class="modal-head">
         <div>
-          <span id="modal-eyebrow" class="mono-tag">DOSSIER</span>
+          <span id="modal-eyebrow" class="mono-tag">ATLAS</span>
           <h3 id="modal-title" class="modal-title">Title</h3>
         </div>
-        <button class="close-btn" data-close-modal type="button" aria-label="Close modal">&times;</button>
+        <button class="icon-x-btn" data-close-modal type="button">&times;</button>
       </div>
       <div id="modal-body" class="modal-body"></div>
     </div>
   </div>
 
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite">Copied!</div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
 </html>
