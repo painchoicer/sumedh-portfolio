@@ -329,7 +329,10 @@ function initDotMatrix() {
         const wave = Math.sin(tick * 0.08 + c * 0.4 + r * 0.4);
         ctx.beginPath();
         ctx.arc(ox + c * gap, oy + r * gap, active ? 5.2 + wave * 0.8 : 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = active ? (shape === 'q' ? '#2563EB' : shape === 'edu' ? '#059669' : shape === 'heart' ? '#E05A2B' : '#0F172A') : '#CBD5E1';
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const inactiveDot = isDark ? '#334155' : '#CBD5E1';
+        const activeDot = shape === 'q' ? '#3B82F6' : shape === 'edu' ? '#10B981' : shape === 'heart' ? '#FB7185' : (isDark ? '#F8FAFC' : '#0F172A');
+        ctx.fillStyle = active ? activeDot : inactiveDot;
         ctx.fill();
       }
     }
@@ -345,6 +348,7 @@ let markerLayer = null;
 let arcLayer = null;
 let selectedNodeId = 'nagpur';
 let currentSector = 'all';
+let applyMapThemeLayer = null;
 
 function initLeafletMap() {
   const mapEl = document.getElementById('leaflet-map');
@@ -352,11 +356,18 @@ function initLeafletMap() {
 
   map = L.map('leaflet-map', { zoomControl: true, scrollWheelZoom: false }).setView([21.5, 79.0], 5);
 
-  const minimalBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+  const minimalLightBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
     maxZoom: 16
   });
-  const minimalLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+  const minimalLightLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 16
+  });
+  const minimalDarkBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+    maxZoom: 16
+  });
+  const minimalDarkLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 16
   });
   const streetTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -364,23 +375,28 @@ function initLeafletMap() {
     maxZoom: 19
   });
 
-  minimalBase.addTo(map);
-  minimalLabels.addTo(map);
-
   let isStreet = false;
+  applyMapThemeLayer = () => {
+    if (!map) return;
+    [minimalLightBase, minimalLightLabels, minimalDarkBase, minimalDarkLabels, streetTiles].forEach(l => {
+      if (map.hasLayer(l)) map.removeLayer(l);
+    });
+    if (isStreet) {
+      streetTiles.addTo(map);
+    } else if (document.documentElement.getAttribute('data-theme') === 'dark') {
+      minimalDarkBase.addTo(map);
+      minimalDarkLabels.addTo(map);
+    } else {
+      minimalLightBase.addTo(map);
+      minimalLightLabels.addTo(map);
+    }
+  };
+  applyMapThemeLayer();
+
   document.getElementById('map-style-toggle')?.addEventListener('click', (e) => {
     isStreet = !isStreet;
-    if (isStreet) {
-      map.removeLayer(minimalBase);
-      map.removeLayer(minimalLabels);
-      streetTiles.addTo(map);
-      e.target.textContent = 'Minimal Atlas';
-    } else {
-      map.removeLayer(streetTiles);
-      minimalBase.addTo(map);
-      minimalLabels.addTo(map);
-      e.target.textContent = 'Street View';
-    }
+    applyMapThemeLayer();
+    e.target.textContent = isStreet ? 'Minimal Atlas' : 'Street View';
   });
 
   arcLayer = L.layerGroup().addTo(map);
@@ -733,31 +749,30 @@ function initHUDAndInteractions() {
     document.getElementById('guide-pill').classList.toggle('is-minimized');
   });
 
-  // Guided Tour logic
-  let tourIdx = -1;
-  const tourBar = document.getElementById('tour-bar');
-  function goTourStep(i) {
-    tourIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, i));
-    const s = TOUR_STEPS[tourIdx];
-    document.getElementById('tour-step-tag').textContent = `TOUR ${tourIdx + 1}/${TOUR_STEPS.length}`;
-    document.getElementById('tour-step-text').textContent = s.text;
-    document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    tourBar.classList.add('is-open');
-    tourBar.setAttribute('aria-hidden', 'false');
-    document.getElementById('tour-btn-lbl').textContent = 'Touring...';
+  // Dynamic Dark / Light Mode System
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('sumedh_theme', theme); } catch {}
+    const isDark = theme === 'dark';
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const mobIcon = document.getElementById('mob-theme-icon');
+    const tokenTxt = document.getElementById('surface-token-txt');
+    if (themeBtn) themeBtn.innerHTML = isDark ? '&#9728; Light' : '&#9790; Dark';
+    if (mobIcon) mobIcon.innerHTML = isDark ? '&#9728;' : '&#9790;';
+    if (tokenTxt) tokenTxt.textContent = isDark ? '#050608 · dark-studio' : '#F8F9FA · field-canvas';
+    if (typeof applyMapThemeLayer === 'function') applyMapThemeLayer();
   }
-  function stopTour() {
-    tourIdx = -1;
-    tourBar.classList.remove('is-open');
-    tourBar.setAttribute('aria-hidden', 'true');
-    document.getElementById('tour-btn-lbl').textContent = 'Take the tour';
-  }
-  document.getElementById('tour-toggle-btn')?.addEventListener('click', () => tourIdx >= 0 ? stopTour() : goTourStep(0));
-  document.getElementById('hero-tour-btn')?.addEventListener('click', () => goTourStep(0));
-  document.getElementById('mob-tour-btn')?.addEventListener('click', () => { closeMob(); goTourStep(0); });
-  document.getElementById('tour-next')?.addEventListener('click', () => tourIdx + 1 < TOUR_STEPS.length ? goTourStep(tourIdx + 1) : stopTour());
-  document.getElementById('tour-prev')?.addEventListener('click', () => goTourStep(tourIdx - 1));
-  document.getElementById('tour-stop')?.addEventListener('click', stopTour);
+
+  const savedTheme = (() => { try { return localStorage.getItem('sumedh_theme'); } catch { return null; } })();
+  applyTheme(savedTheme || 'light');
+
+  const toggleTheme = () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  };
+  document.getElementById('theme-toggle-btn')?.addEventListener('click', toggleTheme);
+  document.getElementById('mob-theme-icon')?.addEventListener('click', toggleTheme);
+  document.getElementById('mob-theme-btn')?.addEventListener('click', () => { toggleTheme(); closeMob(); });
 
   // Filters
   document.querySelectorAll('.sector-tab').forEach(tab => {

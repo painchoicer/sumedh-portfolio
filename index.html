@@ -81,7 +81,7 @@
           <button id="guide-collapse-btn" class="guide-min-btn" type="button" title="Minimize guide" aria-label="Toggle guide">&minus;</button>
         </div>
         <div id="guide-pill-actions" class="guide-pill-actions">
-          <button id="tour-toggle-btn" class="gp-btn gp-btn--light" type="button">&#9654; <span id="tour-btn-lbl">Take the tour</span></button>
+          <a href="#atlas" class="gp-btn gp-btn--light">India Map</a>
           <button id="ask-guide-btn" class="gp-btn gp-btn--blue" type="button">Ask Atlas</button>
           <a href="#contact" class="gp-btn gp-btn--dark">Email</a>
         </div>
@@ -93,23 +93,16 @@
         <a href="#fieldwork" class="nav-link" data-nav="fieldwork">Fieldwork</a>
         <a href="#credentials" class="nav-link" data-nav="credentials">Credentials</a>
         <a href="#journey" class="nav-link" data-nav="journey">Path</a>
+        <button id="theme-toggle-btn" class="cv-pill-btn theme-btn" type="button" aria-label="Toggle dark mode">&#9790; Dark</button>
         <button id="open-cv-btn" class="cv-pill-btn" type="button">CV &#8599;</button>
       </nav>
 
-      <button id="mobile-menu-btn" class="mobile-menu-btn" type="button">Menu</button>
+      <div class="mob-header-btns">
+        <button id="mob-theme-icon" class="mobile-menu-btn" type="button" aria-label="Toggle dark mode">&#9790;</button>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button">Menu</button>
+      </div>
     </div>
   </header>
-
-  <!-- Guided Tour Active Bar -->
-  <div id="tour-bar" class="tour-bar" aria-hidden="true">
-    <span class="mono-tag" id="tour-step-tag">TOUR 1/6</span>
-    <span id="tour-step-text" class="tour-step-text">Welcome to Sumedh Khillare's Interactive Development Atlas.</span>
-    <div class="tour-controls">
-      <button id="tour-prev" type="button" class="gp-btn gp-btn--dark">&larr;</button>
-      <button id="tour-next" type="button" class="gp-btn gp-btn--blue">Next &rarr;</button>
-      <button id="tour-stop" type="button" class="gp-btn gp-btn--light">Stop</button>
-    </div>
-  </div>
 
   <!-- Mobile Nav Drawer -->
   <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
@@ -128,7 +121,7 @@
         <a href="#contact" class="mob-link">06 / Contact</a>
       </div>
       <div style="display:flex; flex-direction:column; gap:0.6rem;">
-        <button id="mob-tour-btn" class="btn-cobalt w-full" type="button">&#9654; Take Guided Tour</button>
+        <button id="mob-theme-btn" class="btn-cobalt w-full" type="button">&#9790; Switch Dark / Light Mode</button>
         <button id="mob-cv-btn" class="btn-outline w-full" type="button">Open Summary CV &#8599;</button>
       </div>
     </div>
@@ -140,7 +133,7 @@
       <div class="container hero-grid">
         <div class="hero-left">
           <div class="token-chip-row">
-            <span class="token-chip"><i class="swatch"></i> #F8F9FA &middot; field-canvas</span>
+            <span class="token-chip" id="surface-token-chip"><i class="swatch"></i> <span id="surface-token-txt">#F8F9FA &middot; field-canvas</span></span>
             <span class="token-chip mono-tag">21.15&deg; N, 79.09&deg; E &middot; NAGPUR</span>
           </div>
 
@@ -180,11 +173,11 @@
           </div>
 
           <div class="hero-cta-row">
-            <button id="hero-tour-btn" class="btn-cobalt" type="button">
-              <span>&#9654; Take the tour</span>
-              <span class="tour-dur">1:00</span>
-            </button>
-            <a href="#atlas" class="hero-text-link">or jump straight to the India map &rarr;</a>
+            <a href="#atlas" class="btn-cobalt">
+              <span>Explore India Map &darr;</span>
+            </a>
+            <a href="#credentials" class="btn-outline">Inspect Certificates &amp; IP &#8599;</a>
+            <a href="assets/Copyright_Certificate_L132157_2023.pdf" target="_blank" rel="noopener noreferrer" class="hero-text-link">Copyright PDF &#8599;</a>
           </div>
         </div>
 
