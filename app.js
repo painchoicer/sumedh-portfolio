@@ -679,7 +679,7 @@ function openCVModal() {
       <p style="margin-top:0.5rem;"><strong>Education &amp; IP:</strong> MSW (Pursuing) &bull; ISDM PGP-DM (2024–25) &bull; B.E. Electrical (NIT Nagpur) &bull; Diploma Electrical (84.64% Distinction) &bull; Copyright Reg. L-132157/2023.</p>
     </div>
     <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-      <button type="button" class="btn-cobalt" onclick="window.print()">Print / Save PDF</button>
+      <a href="assets/Sumedh_Khillare_Resume.pdf" download="Sumedh_Khillare_Resume.pdf" class="btn-cobalt">Download Resume PDF &#8595;</a>
       <a href="assets/Copyright_Certificate_L132157_2023.pdf" target="_blank" rel="noopener noreferrer" class="btn-terracotta">Copyright PDF &#8599;</a>
     </div>
   `);
@@ -985,10 +985,10 @@ function initHUDAndInteractions() {
     });
   });
 
-  // Modals & Drawers
-  document.getElementById('open-cv-btn')?.addEventListener('click', openCVModal);
-  document.getElementById('mob-cv-btn')?.addEventListener('click', () => { closeMob(); openCVModal(); });
-  document.getElementById('sd-cv-btn')?.addEventListener('click', () => { closeDrawer(); openCVModal(); });
+  // Play subtle sparkle SFX and close drawers when Resume PDF download is clicked
+  document.getElementById('open-cv-btn')?.addEventListener('click', () => SoundFX.sparkle());
+  document.getElementById('mob-cv-btn')?.addEventListener('click', () => { SoundFX.sparkle(); closeMob(); });
+  document.getElementById('sd-cv-btn')?.addEventListener('click', () => { SoundFX.sparkle(); closeDrawer(); });
   document.getElementById('ask-guide-btn')?.addEventListener('click', openChatModal);
 
   function closeDrawer() {
